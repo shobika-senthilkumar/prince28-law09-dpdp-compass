@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from functools import lru_cache
 
 from dpdpcompass.config import get_settings
 from dpdpcompass.db.repository import DocumentRepository
@@ -14,6 +15,7 @@ def get_document_repository() -> Generator[DocumentRepository, None, None]:
         yield DocumentRepository(session)
 
 
+@lru_cache(maxsize=1)
 def get_llm_gateway() -> LLMGateway:
     """Provide the configured Gemini/Groq LLM gateway."""
     settings = get_settings()

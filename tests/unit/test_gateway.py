@@ -358,3 +358,18 @@ async def test_primary_failure_falls_back_to_groq(no_record):
     assert reply.provider == "groq"
     assert reply.text == "fallback answer"
     assert reply.fallback_used is True
+
+
+@pytest.mark.asyncio
+async def test_circuit_state_closed_open_half_open(no_record):
+    gateway = LLMGateway([FakeLLM("gemini")])
+    circuit = gateway.circuits["gemini"]
+
+    assert circuit.state == "closed"
+
+    circuit.record_failure()
+    circuit.record_failure()
+    assert circuit.state == "open"
+
+    circuit.opened_at = asyncio.get_running_loop().time() - 31
+    assert circuit.state == "half-open"

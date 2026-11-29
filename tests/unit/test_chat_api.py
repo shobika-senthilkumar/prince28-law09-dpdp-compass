@@ -65,3 +65,34 @@ def test_chat_includes_system_prompt():
         assert "What is DPDP?" in gateway.prompt
     finally:
         app.dependency_overrides.clear()
+
+
+def test_llm_status():
+    from dpdpcompass.api.deps import get_llm_gateway
+    from dpdpcompass.llm.gateway import LLMGateway
+
+    gateway = LLMGateway(
+        [
+            type("FakeProvider", (), {"name": "gemini", "model": "test-gemini"})(),
+            type("FakeProvider", (), {"name": "groq", "model": "test-groq"})(),
+        ]
+    )
+
+    app.dependency_overrides[get_llm_gateway] = lambda: gateway
+
+    try:
+        client = TestClient(app)
+        response = client.get("/v1/llm/status")
+
+        assert response.status_code == 200
+        data = response.json()
+
+        assert data["providers"][0]["provider"] == "gemini"
+        assert data["providers"][0]["model"] == "test-gemini"
+        assert data["providers"][0]["circuit"] == "closed"
+
+        assert data["providers"][1]["provider"] == "groq"
+        assert data["providers"][1]["model"] == "test-groq"
+        assert data["providers"][1]["circuit"] == "closed"
+    finally:
+        app.dependency_overrides.clear()

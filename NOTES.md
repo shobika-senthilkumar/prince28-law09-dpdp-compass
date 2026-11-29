@@ -451,3 +451,25 @@ Compared PyMuPDF and pypdf on 10 corpus PDFs. The table below records page count
 
 ### One thing that went wrong today, and how I fixed it
 - The first full corpus parse recorded `missing_document` failures because the downloaded manifest SHA-256 values did not match the existing document records. I fixed this by creating/linking missing Document rows from the manifest metadata, after which the full corpus parsed successfully: 13/13 files, 0 corpus failures.
+
+## Day 8 — LLM Latency
+
+### p50 and p95 latency
+
+Using PostgreSQL `percentile_cont` on successful records in the `llm_calls` table:
+
+| Metric | Result |
+|---|---:|
+| Successful LLM calls | 3 |
+| p50 latency | 5119 ms |
+| p95 latency | 5434 ms |
+
+SQL used:
+
+``sql
+SELECT
+    percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms) AS p50_ms,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms
+FROM llm_calls
+WHERE status = 'ok';
+``
