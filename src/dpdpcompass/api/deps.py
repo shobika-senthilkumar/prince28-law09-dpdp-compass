@@ -7,6 +7,7 @@ from dpdpcompass.db.session import SessionLocal
 from dpdpcompass.llm.gateway import LLMGateway
 from dpdpcompass.llm.gemini import GeminiProvider
 from dpdpcompass.llm.groq import GroqProvider
+from dpdpcompass.llm.ollama import OllamaProvider
 
 
 def get_document_repository() -> Generator[DocumentRepository, None, None]:
@@ -17,7 +18,7 @@ def get_document_repository() -> Generator[DocumentRepository, None, None]:
 
 @lru_cache(maxsize=1)
 def get_llm_gateway() -> LLMGateway:
-    """Provide the configured Gemini/Groq LLM gateway."""
+    """Provide the configured Gemini/Groq/Ollama LLM gateway."""
     settings = get_settings()
 
     gemini = GeminiProvider(
@@ -32,5 +33,10 @@ def get_llm_gateway() -> LLMGateway:
         base_url=settings.llm_fallback_base_url,
         timeout=settings.llm_timeout_seconds,
     )
+    ollama = OllamaProvider(
+        model="llama3.2:3b",
+        base_url="http://localhost:11434/v1",
+        timeout=settings.llm_timeout_seconds,
+    )
 
-    return LLMGateway([gemini, groq])
+    return LLMGateway([gemini, groq, ollama])
