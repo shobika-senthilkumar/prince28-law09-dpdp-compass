@@ -561,14 +561,17 @@ Latency: 1063 ms
 
 ### English vs Tamil token comparison
 
-- English token comparison: pending final recorded measurement.
-- Tamil token comparison: pending final recorded measurement.
-- No token values are recorded here without a verified measurement.
+- English request: HTTP 200.
+- Tamil request: HTTP 200.
+- `/v1/usage` calls increased from 13 to 14 after the Tamil request.
+- `tokens_in` remained 42 and `tokens_out` remained 8 in the aggregate usage response.
+- The current `/v1/usage` endpoint does not expose per-request token counts, so an exact English-vs-Tamil token difference could not be measured from the live endpoint.
 
 ### Model limitations / incorrect answers
 
-- The model limitations experiment was performed as part of the Day 08 verification.
-- Specific incorrect or invented model claims should be recorded here from the observed test output rather than inferred or fabricated.
+- Asked the model about a project-specific event on December 31, 2025 and who approved the production release.
+- The model stated that it was not sure what happened and did not claim to know who approved the release.
+- Observation: the model appropriately expressed uncertainty instead of inventing project-specific facts when the required information was unavailable.
 
 ### Day 8 verification
 
