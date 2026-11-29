@@ -28,6 +28,14 @@ class Circuit:
             return False
         return time.monotonic() - self.opened_at < 30.0
 
+    @property
+    def state(self) -> str:
+        if self.opened_at is None:
+            return "closed"
+        if time.monotonic() - self.opened_at < 30.0:
+            return "open"
+        return "half-open"
+
     def record_failure(self) -> None:
         self.failures += 1
         if self.failures >= 2:

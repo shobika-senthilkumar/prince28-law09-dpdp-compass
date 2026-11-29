@@ -1,4 +1,4 @@
-**# Day 3 Notes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PostgreSQL Integration**
+**# Day 3 Notes ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â PostgreSQL Integration**
 
 **## 1. Database**
 
@@ -106,7 +106,7 @@ Normal --prune run with no stale records:
 records=20 inserted=0 updated=0 unchanged=20 deleted=0
 \`\`\`
 
-**# Day 4 Notes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Docker, Tests and Coverage**
+**# Day 4 Notes ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Docker, Tests and Coverage**
 
 **## 1. Tests**
 
@@ -150,17 +150,17 @@ The repository contains separate unit and integration test suites.
 
 \`\`\`text
 tests/
-ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ conftest.py
-ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_api.py
-ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_db_integration.py
-ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ integration/
-ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ conftest.py
-ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬Å¡   ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_api_integration.py
-ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ unit/
-    ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ conftest.py
-    ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_health.py
-    ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_loader.py
-    ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ test_repository.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ conftest.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_api.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_db_integration.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ integration/
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡   ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ conftest.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡   ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_api_integration.py
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ unit/
+    ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ conftest.py
+    ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_health.py
+    ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_loader.py
+    ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ test_repository.py
 \`\`\`
 
 ## 5. Integration Tests
@@ -359,7 +359,7 @@ Merge-to-smoke-test-passed times for the first three automatic CD runs (24 Novem
 - Final manual /health verification returned version c66247f16ec4a4e89dae987267b3785aca86ec95.
 - /ready returned 200 with database true and 20 records; the documents endpoint returned 200.
 
-# Day 6 Notes — Corpus Fetch & Capacity
+# Day 6 Notes â€” Corpus Fetch & Capacity
 
 ## Licence / terms checks
 - Reviewed the source register in `data/sources.csv`.
@@ -384,10 +384,10 @@ Merge-to-smoke-test-passed times for the first three automatic CD runs (24 Novem
 ## Current corpus
 - 5 official PDF documents downloaded and registered.
 - DPDP Act 2023
-- DPDP Rules 2025 — G.S.R. 846(E)
-- Commencement notification — G.S.R. 843(E)
-- Data Protection Board establishment — G.S.R. 844(E)
-- Data Protection Board members — G.S.R. 845(E)
+- DPDP Rules 2025 â€” G.S.R. 846(E)
+- Commencement notification â€” G.S.R. 843(E)
+- Data Protection Board establishment â€” G.S.R. 844(E)
+- Data Protection Board members â€” G.S.R. 845(E)
 
 ## Capacity measurements
 - Current PDF count: 5
@@ -407,13 +407,13 @@ Solution: follow the Build Lab's compliant fallback path by manually downloading
 ## Known gap
 - MeitY FAQs are still a collection gap and must be added before claiming the full start target is complete.
 
-### Stretch 4 � Crawl Statistics
-- Files and size per source: MeitY � 5 files, 7.79 MB; total � 5 files, 7.79 MB.
+### Stretch 4 ï¿½ Crawl Statistics
+- Files and size per source: MeitY ï¿½ 5 files, 7.79 MB; total ï¿½ 5 files, 7.79 MB.
 - Slowest site: unavailable because the manifest does not currently record download duration.
 - Documents needing more than one attempt: 0.
 
-### D07 � Parsing my corpus
-- Files in the manifest: 13 � parsed: 13 � failed: 0 � pages in Postgres: 101
+### D07 ï¿½ Parsing my corpus
+- Files in the manifest: 13 ï¿½ parsed: 13 ï¿½ failed: 0 ï¿½ pages in Postgres: 101
 - Parsing coverage: 100% of downloaded corpus files
 
 ### Failures by reason
@@ -451,3 +451,61 @@ Compared PyMuPDF and pypdf on 10 corpus PDFs. The table below records page count
 
 ### One thing that went wrong today, and how I fixed it
 - The first full corpus parse recorded `missing_document` failures because the downloaded manifest SHA-256 values did not match the existing document records. I fixed this by creating/linking missing Document rows from the manifest metadata, after which the full corpus parsed successfully: 13/13 files, 0 corpus failures.
+
+## Day 8 â€” LLM Latency
+
+### p50 and p95 latency
+
+Using PostgreSQL `percentile_cont` on successful records in the `llm_calls` table:
+
+| Metric | Result |
+|---|---:|
+| Successful LLM calls | 3 |
+| p50 latency | 5119 ms |
+| p95 latency | 5434 ms |
+
+SQL used:
+
+``sql
+SELECT
+    percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms) AS p50_ms,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms
+FROM llm_calls
+WHERE status = 'ok';
+``
+
+## Day 8 — Ollama Local Fallback
+
+### Ollama setup
+
+- Installed Ollama locally and verified the installation.
+- Pulled the `llama3.2:3b` model successfully.
+- Verified that the local model responds successfully.
+
+### Ollama provider
+
+- Added `src/dpdpcompass/llm/ollama.py`.
+- Implemented the Ollama provider using the local OpenAI-compatible API.
+- Configured the provider with:
+  - Model: `llama3.2:3b`
+  - Base URL: `http://localhost:11434/v1`
+  - Timeout: 120 seconds
+
+### Fallback chain
+
+The LLM gateway now uses:
+
+`Gemini -> Groq -> Ollama`
+
+Ollama is the final local fallback when the cloud providers fail.
+
+### Fallback verification
+
+The fallback was tested using intentionally failing Gemini and Groq test providers.
+
+```text
+Provider: ollama
+Model: llama3.2:3b
+Fallback used: True
+Response: Hello!
+Latency: 1063 ms
