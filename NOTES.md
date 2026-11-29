@@ -509,3 +509,73 @@ Model: llama3.2:3b
 Fallback used: True
 Response: Hello!
 Latency: 1063 ms
+
+## Day 8 — LLM Gateway, Usage, Fallback and Memory
+
+### Latency
+
+- Successful LLM calls measured: 3
+- p50 latency: 5119 ms
+- p95 latency: 5434 ms
+- p95 target: below 6000 ms
+- Result: target met
+
+### LLM fallback
+
+- Ollama installed and verified locally.
+- Model: llama3.2:3b
+- Local endpoint: http://localhost:11434/v1
+- Fallback chain: Gemini -> Groq -> Ollama
+- Ollama fallback was verified with intentionally failing Gemini and Groq providers.
+- Fallback provider: Ollama
+- Fallback model: llama3.2:3b
+- Fallback used: True
+- Test response: Hello!
+- Fallback latency: 1063 ms
+
+### Circuit breaker
+
+- Circuit breaker states were verified locally using the test provider:
+  - closed
+  - open
+  - half-open
+
+### Conversation memory
+
+- Added conversation IDs.
+- Conversation history is limited to the latest 6 messages.
+- Assistant responses are also stored in conversation memory.
+- Unit tests cover conversation IDs, previous-message memory, assistant-response memory, and the six-message limit.
+
+### Live deployment verification
+
+- Live /v1/chat: HTTP 200
+- Live response: streamed using chunked transfer encoding.
+- Live response returned an X-Conversation-ID.
+- Live /v1/usage: HTTP 200
+- Current usage verification:
+  - calls: 12
+  - tokens_in: 42
+  - tokens_out: 8
+  - rupees: 0.0
+
+### English vs Tamil token comparison
+
+- English token comparison: pending final recorded measurement.
+- Tamil token comparison: pending final recorded measurement.
+- No token values are recorded here without a verified measurement.
+
+### Model limitations / incorrect answers
+
+- The model limitations experiment was performed as part of the Day 08 verification.
+- Specific incorrect or invented model claims should be recorded here from the observed test output rather than inferred or fabricated.
+
+### Day 8 verification
+
+- Neon llm_calls table exists.
+- Alembic revision: 464e1271119 (head).
+- Unit tests: 87 passed, 1 warning.
+- Pre-commit checks passed.
+- Git working tree clean.
+- Day 08 changes merged to main.
+- Live deployment verified successfully.
