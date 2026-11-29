@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 from fastapi.testclient import TestClient
 
 from dpdpcompass.api.main import app
-from dpdpcompass.api.routes.chat import get_gateway
+from dpdpcompass.api.routes.chat import conversation_memory, get_gateway
 
 
 class StreamingFakeGateway:
@@ -31,6 +31,20 @@ class PromptFakeGateway:
         yield "OK"
 
 
+class MemoryFakeGateway:
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    async def stream(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "chat",
+    ) -> AsyncIterator[str]:
+        self.prompts.append(prompt)
+        yield "Assistant reply"
+
+
 def test_chat_route_streams_response():
     app.dependency_overrides[get_gateway] = lambda: StreamingFakeGateway()
 
@@ -44,6 +58,7 @@ def test_chat_route_streams_response():
 
         assert response.status_code == 200
         assert response.text == "Hello from DPDP Compass."
+        assert response.headers["X-Conversation-ID"]
     finally:
         app.dependency_overrides.clear()
 
@@ -64,6 +79,75 @@ def test_chat_includes_system_prompt():
         assert "You are the assistant inside DPDP Compass." in gateway.prompt
         assert "What is DPDP?" in gateway.prompt
     finally:
+        app.dependency_overrides.clear()
+
+
+def test_chat_memory_keeps_previous_messages():
+    gateway = MemoryFakeGateway()
+    app.dependency_overrides[get_gateway] = lambda: gateway
+
+    conversation_id = "memory-test"
+
+    try:
+        client = TestClient(app)
+
+        first_response = client.post(
+            "/v1/chat",
+            json={
+                "message": "What is the DPDP Act?",
+                "conversation_id": conversation_id,
+            },
+        )
+
+        assert first_response.status_code == 200
+
+        second_response = client.post(
+            "/v1/chat",
+            json={
+                "message": "What did I just ask you?",
+                "conversation_id": conversation_id,
+            },
+        )
+
+        assert second_response.status_code == 200
+
+        second_prompt = gateway.prompts[-1]
+
+        assert "What is the DPDP Act?" in second_prompt
+        assert "What did I just ask you?" in second_prompt
+        assert "Assistant reply" in second_prompt
+    finally:
+        conversation_memory.pop(conversation_id, None)
+        app.dependency_overrides.clear()
+
+
+def test_chat_memory_is_limited_to_six_messages():
+    gateway = MemoryFakeGateway()
+    app.dependency_overrides[get_gateway] = lambda: gateway
+
+    conversation_id = "limit-test"
+
+    try:
+        client = TestClient(app)
+
+        for index in range(4):
+            response = client.post(
+                "/v1/chat",
+                json={
+                    "message": f"Question {index}",
+                    "conversation_id": conversation_id,
+                },
+            )
+
+            assert response.status_code == 200
+
+        memory = conversation_memory[conversation_id]
+
+        assert len(memory) == 6
+        assert memory[0]["content"] == "Question 1"
+        assert memory[-1]["content"] == "Assistant reply"
+    finally:
+        conversation_memory.pop(conversation_id, None)
         app.dependency_overrides.clear()
 
 
