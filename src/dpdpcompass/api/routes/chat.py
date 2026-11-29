@@ -11,7 +11,7 @@ from dpdpcompass.llm.gateway import LLMGateway
 
 router = APIRouter(prefix="/v1", tags=["chat"])
 
-PROMPT_PATH = Path("prompts/chat_system_v1.md")
+PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "chat_system_v1.md"
 
 
 class ChatRequest(BaseModel):
