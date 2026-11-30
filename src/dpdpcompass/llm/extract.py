@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from dpdpcompass.llm.doc_meta import DocMeta
 
-CHUNK_SIZE = 6_000
+CHUNK_SIZE = 3_000
 
 
 def _load_prompt() -> str:
@@ -52,6 +52,11 @@ def _normalize_data(data: dict) -> tuple[dict, bool]:
             repaired = True
 
         cleaned = [str(item).strip() for item in data[field] if str(item).strip()]
+
+        max_items = 6 if field == "topics" else 8
+        if len(cleaned) > max_items:
+            cleaned = cleaned[:max_items]
+            repaired = True
 
         if cleaned != data[field]:
             data[field] = cleaned
