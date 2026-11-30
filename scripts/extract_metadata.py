@@ -60,7 +60,7 @@ async def main(limit: int, retry_failed: bool, use_schema: bool) -> None:
         documents = list(session.scalars(query))
 
         for document in documents:
-            if document.metadata and not retry_failed:
+            if document.metadata_source == "llm:extract_v1" and not retry_failed:
                 print(f"SKIP document={document.id} already has metadata")
                 continue
 
@@ -93,7 +93,7 @@ async def main(limit: int, retry_failed: bool, use_schema: bool) -> None:
                         gateway,
                     )
 
-                document.metadata = metadata.model_dump(mode="json")
+                document.document_metadata = metadata.model_dump(mode="json")
                 document.metadata_source = "llm:extract_v1"
 
                 session.commit()
