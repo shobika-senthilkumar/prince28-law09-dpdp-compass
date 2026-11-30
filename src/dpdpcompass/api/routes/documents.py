@@ -63,7 +63,7 @@ def list_documents(
         if key in RESERVED_QUERY_PARAMS:
             continue
 
-        if key not in {"source", "year", "document_type"}:
+        if key not in {"source", "year", "document_type", "doc_kind"}:
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid metadata filter: '{key}'",
