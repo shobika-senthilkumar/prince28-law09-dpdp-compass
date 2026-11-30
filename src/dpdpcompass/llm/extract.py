@@ -221,7 +221,7 @@ async def extract(text: str, gateway, response_format: dict | None = None):
         reply = await gateway.generate(
             chunk_prompt,
             purpose="extract",
-            response_format=_schema(),
+            response_format=response_format,
         )
 
         try:
@@ -241,7 +241,7 @@ async def extract(text: str, gateway, response_format: dict | None = None):
             retry_reply = await gateway.generate(
                 retry_prompt,
                 purpose="extract",
-                response_format=_schema(),
+                response_format=response_format,
             )
 
             try:
