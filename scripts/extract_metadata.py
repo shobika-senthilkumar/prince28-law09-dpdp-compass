@@ -33,7 +33,7 @@ class OllamaGateway:
         )
 
 
-async def main(limit: int, retry_failed: bool, use_schema: bool) -> None:
+async def main(limit: int, retry_failed: bool, use_schema: bool, document_id: int | None) -> None:
     gateway = OllamaGateway()
 
     schema = None
@@ -56,6 +56,9 @@ async def main(limit: int, retry_failed: bool, use_schema: bool) -> None:
             .order_by(Document.id)
             .limit(limit)
         )
+
+        if document_id is not None:
+            query = query.where(Document.id == document_id)
 
         documents = list(session.scalars(query))
 
@@ -116,6 +119,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument("--schema", action="store_true")
+    parser.add_argument("--document-id", type=int, default=None)
 
     args = parser.parse_args()
 
@@ -124,5 +128,6 @@ if __name__ == "__main__":
             limit=args.limit,
             retry_failed=args.retry_failed,
             use_schema=args.schema,
+            document_id=args.document_id,
         )
     )
