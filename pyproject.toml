@@ -4,11 +4,12 @@ version = "0.1.0"
 description = "AI-powered compliance guidance for India's DPDP Act 2023 and DPDP Rules 2025."
 readme = "README.md"
 authors = [
-    { name = "Prithivi", email = "prithivi.s101@gmail.com" }
+    { name = "Shobika", email = "shobikasenthil14@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "arq>=0.28.0",
     "fastapi>=0.163.1",
     "httpx>=0.28.1",
     "protego>=0.7.0",
