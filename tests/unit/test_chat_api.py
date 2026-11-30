@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
@@ -7,6 +8,14 @@ from dpdpcompass.api.routes.chat import conversation_memory, get_gateway
 
 
 class StreamingFakeGateway:
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "classify",
+    ):
+        return SimpleNamespace(text="docs")
+
     async def stream(
         self,
         prompt: str,
@@ -20,6 +29,14 @@ class StreamingFakeGateway:
 class PromptFakeGateway:
     def __init__(self) -> None:
         self.prompt = ""
+
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "classify",
+    ):
+        return SimpleNamespace(text="docs")
 
     async def stream(
         self,
@@ -35,6 +52,14 @@ class MemoryFakeGateway:
     def __init__(self) -> None:
         self.prompts: list[str] = []
 
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "classify",
+    ):
+        return SimpleNamespace(text="docs")
+
     async def stream(
         self,
         prompt: str,
@@ -43,6 +68,31 @@ class MemoryFakeGateway:
     ) -> AsyncIterator[str]:
         self.prompts.append(prompt)
         yield "Assistant reply"
+
+
+class RoutingFakeGateway:
+    def __init__(self, label: str) -> None:
+        self.label = label
+        self.generate_calls = 0
+        self.stream_calls = 0
+
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "classify",
+    ):
+        self.generate_calls += 1
+        return SimpleNamespace(text=self.label)
+
+    async def stream(
+        self,
+        prompt: str,
+        *,
+        purpose: str = "chat",
+    ) -> AsyncIterator[str]:
+        self.stream_calls += 1
+        yield "LLM response"
 
 
 def test_chat_route_streams_response():
@@ -148,6 +198,46 @@ def test_chat_memory_is_limited_to_six_messages():
         assert memory[-1]["content"] == "Assistant reply"
     finally:
         conversation_memory.pop(conversation_id, None)
+        app.dependency_overrides.clear()
+
+
+def test_chat_personal_question_does_not_call_second_llm():
+    gateway = RoutingFakeGateway("personal")
+    app.dependency_overrides[get_gateway] = lambda: gateway
+
+    try:
+        client = TestClient(app)
+
+        response = client.post(
+            "/v1/chat",
+            json={"message": "What programming language should I learn?"},
+        )
+
+        assert response.status_code == 200
+        assert response.text == "I can't know that."
+        assert gateway.generate_calls == 1
+        assert gateway.stream_calls == 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_chat_off_topic_question_does_not_call_second_llm():
+    gateway = RoutingFakeGateway("off_topic")
+    app.dependency_overrides[get_gateway] = lambda: gateway
+
+    try:
+        client = TestClient(app)
+
+        response = client.post(
+            "/v1/chat",
+            json={"message": "What is the best movie this weekend?"},
+        )
+
+        assert response.status_code == 200
+        assert response.text == "I can only help with DPDP-related questions."
+        assert gateway.generate_calls == 1
+        assert gateway.stream_calls == 0
+    finally:
         app.dependency_overrides.clear()
 
 

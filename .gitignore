@@ -17,3 +17,5 @@ data/raw/
 .vscode/
 .idea/
 .DS_Store
+
+eval/cache/
