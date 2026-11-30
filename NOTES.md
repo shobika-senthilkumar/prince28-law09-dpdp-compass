@@ -14,8 +14,8 @@
 
 ### Extraction run
 
-- Prompt version: extract_v1 — 12 of 13 documents with parsed pages were successfully extracted with the Day 9 extractor.
-- Not finished? Why, and how many are left: The extraction corpus contains 13 documents with parsed pages. Document 24 (41 pages) remains incomplete. A full Ollama extraction was attempted, but the long local extraction caused database transaction/connection failures before the metadata could be saved. The script was updated so the database transaction is not held open while Ollama is running, and extraction is resumable because documents already marked with `llm:extract_v1` are skipped.
+- Prompt version: extract_v1 — 13 of 13 documents with parsed pages were successfully extracted with the Day 9 extractor.
+- Not finished? Why, and how many are left: The extraction corpus contains 13 documents with parsed pages. Document 24 (41 pages) took substantially longer than the other documents and required 19 repaired chunks, but it ultimately completed successfully. The script was updated so the database transaction is not held open while Ollama is running, and extraction is resumable because documents already marked with `llm:extract_v1` are skipped.
 - Most common failure reason, and what I did about it: LLM responses were sometimes truncated or returned invalid JSON. I added retry handling, JSON extraction/repair logic, reduced chunk size, tightened the extraction prompt, and added provider-enforced JSON schema support. Schema mode successfully extracted multiple documents; document 24 remained impractical to complete locally because of its 41-page size and database connectivity failure during the final save.
 - A record that was valid but wrong (document, field, what it said, and what is true): A test case returned year 2025 even though 2025 was not present in the source text. I added validation so a non-null year must appear in the source document.
 - Cost at list price: Rs 0 in total, Rs 0 per document for the local Ollama extraction.
