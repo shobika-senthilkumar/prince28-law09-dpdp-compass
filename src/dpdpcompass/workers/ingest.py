@@ -17,6 +17,7 @@ from dpdpcompass.ingest.fetch import (
     Source,
     fetch_one,
     make_client,
+    read_sources,
 )
 from dpdpcompass.ingest.parse import ParsedDoc, ParseError, parse_file
 from dpdpcompass.ingest.store import store_parsed_document
@@ -244,3 +245,26 @@ async def ingest_document(ctx: dict, item_id: int) -> str:
             session.commit()
 
             raise Retry(defer=attempt * 30) from error
+
+
+def plan(
+    sources_file: Path,
+    known: set[str],
+    *,
+    source: str = "",
+    limit: int = 20,
+) -> list[dict[str, str]]:
+    """Plan source records that are not already known."""
+    sources = read_sources(sources_file)
+
+    planned = [
+        {
+            "url": item.url,
+            "source": item.source,
+            "title": item.title,
+        }
+        for item in sources
+        if item.url not in known and (not source or item.source == source)
+    ]
+
+    return planned[:limit]
