@@ -466,13 +466,13 @@ Using PostgreSQL `percentile_cont` on successful records in the `llm_calls` tabl
 
 SQL used:
 
-``sql
+```sql
 SELECT
     percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms) AS p50_ms,
     percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms
 FROM llm_calls
 WHERE status = 'ok';
-``
+```
 
 ## Day 8 — Ollama Local Fallback
 
@@ -576,7 +576,7 @@ Latency: 1063 ms
 ### Day 8 verification
 
 - Neon llm_calls table exists.
-- Alembic revision: 464e1271119 (head).
+- Alembic revision: b464e1271119 (head).
 - Unit tests: 87 passed, 1 warning.
 - Pre-commit checks passed.
 - Git working tree clean.
