@@ -9,7 +9,8 @@ from pathlib import Path
 from sqlalchemy import select
 
 from dpdpcompass.config import Settings
-from dpdpcompass.db.models import Document
+from dpdpcompass.db.models import Document, IngestItem
+from dpdpcompass.db.session import SessionLocal
 from dpdpcompass.ingest.fetch import (
     HostGate,
     Robots,
@@ -172,3 +173,74 @@ async def process(
     )
 
     return path, file_sha256, document, parsed
+
+
+class Permanent(Exception):
+    """Raised when an ingestion item cannot succeed by retrying."""
+
+
+async def ingest_document(ctx: dict, item_id: int) -> str:
+    """Process one queued ingestion item."""
+    from arq import Retry
+
+    max_tries = ctx["settings"].ingest_max_tries
+
+    with SessionLocal() as session:
+        item = session.get(IngestItem, item_id)
+
+        if item is None or item.status not in {"queued", "running"}:
+            return "ignored"
+
+        if item.attempts >= max_tries:
+            item.status = "failed"
+            item.error = (f"gave up: started {item.attempts} times and never finished")[:500]
+            session.commit()
+            return "failed"
+
+        item.status = "running"
+        item.attempts += 1
+        attempt = item.attempts
+        session.commit()
+
+        try:
+            path, _sha256, existing, parsed = await process(
+                ctx,
+                session,
+                item,
+            )
+
+            if existing is not None and parsed is None:
+                item.status = "skipped"
+                item.pages = 0
+            else:
+                item.status = "done"
+                item.pages = len(parsed.pages) if parsed is not None else 0
+
+            item.error = ""
+            session.commit()
+
+            return item.status
+
+        except Permanent as error:
+            session.rollback()
+            item.status = "failed"
+            item.error = str(error)[:500]
+            session.commit()
+            return "failed"
+
+        except Exception as error:
+            session.rollback()
+
+            reason = f"{type(error).__name__}: {error}"[:500]
+
+            if attempt >= max_tries:
+                item.status = "failed"
+                item.error = f"gave up after {attempt} tries: {reason}"
+                session.commit()
+                return "failed"
+
+            item.status = "queued"
+            item.error = f"try {attempt} failed: {reason}"
+            session.commit()
+
+            raise Retry(defer=attempt * 30) from error
