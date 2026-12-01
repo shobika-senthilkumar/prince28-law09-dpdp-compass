@@ -8,6 +8,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    data_dir: Path = Path("data/raw")
+    data_file: Path = Path("data/sources.csv")
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -17,8 +19,8 @@ class Settings(BaseSettings):
     app_name: str = "dpdpcompass"
     app_env: Literal["local", "ci", "production"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    data_file: Path = Path("data/sample_records.json")
     git_sha: str = "dev"
+
     # LLM gateway (Day 8). Keys default to empty so tests and CI never need a key.
     gemini_api_key: str = ""
     groq_api_key: str = ""
@@ -33,7 +35,7 @@ class Settings(BaseSettings):
     # Ingestion / worker settings (Day 10).
     redis_url: str = "redis://localhost:6379"
     manifest_file: Path = Path("data/manifest.jsonl")
-    admin_token: str = ""
+    admin_token: str = "dev-admin-token"
     worker_in_api: bool = False
     ingest_concurrency: int = 2
     ingest_rpm: float = 12.0

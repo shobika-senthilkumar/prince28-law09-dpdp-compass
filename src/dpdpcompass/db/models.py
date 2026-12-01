@@ -26,7 +26,7 @@ class Document(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     external_id: Mapped[str] = mapped_column(
-        String(50),
+        String(255),
         unique=True,
         nullable=False,
     )
