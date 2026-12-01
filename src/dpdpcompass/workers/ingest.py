@@ -17,6 +17,8 @@ from dpdpcompass.ingest.fetch import (
     fetch_one,
     make_client,
 )
+from dpdpcompass.ingest.parse import ParsedDoc, ParseError, parse_file
+from dpdpcompass.ingest.store import store_parsed_document
 
 
 class Pace:
@@ -110,8 +112,8 @@ async def process(
     ctx: dict,
     session,
     item,
-) -> tuple[Path, str, Document | None]:
-    """Download one ingestion item and check document idempotency."""
+) -> tuple[Path, str, Document | None, ParsedDoc | None]:
+    """Download, hash, check idempotency, and parse a new document."""
     record = {
         "url": item.source_url,
         "source": item.source,
@@ -134,4 +136,39 @@ async def process(
         )
     )
 
-    return path, file_sha256, existing
+    if existing is not None:
+        return path, file_sha256, existing, None
+
+    try:
+        parsed = await asyncio.to_thread(parse_file, path)
+    except ParseError as error:
+        raise RuntimeError(f"parse failed: {error}") from error
+
+    document = Document(
+        external_id=file_sha256,
+        title=item.title,
+        source=item.source,
+        source_url=item.source_url,
+        document_type=parsed.doc_type,
+        year=parsed.metadata.get("year", 0),
+        description=parsed.metadata.get("description", ""),
+        sha256=file_sha256,
+        document_metadata={
+            "source": item.source,
+            "parser": parsed.metadata.get("parser"),
+            "pages": parsed.metadata.get("pages", len(parsed.pages)),
+        },
+        metadata_source=item.source,
+    )
+
+    session.add(document)
+    session.flush()
+
+    await asyncio.to_thread(
+        store_parsed_document,
+        session,
+        parsed,
+        document.id,
+    )
+
+    return path, file_sha256, document, parsed
