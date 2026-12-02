@@ -60,5 +60,20 @@ services:
       timeout: 5s
       retries: 5
 
+  worker:
+    build: .
+    command: python -m dpdpcompass.workers.main
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://app:${POSTGRES_PASSWORD:-local_dev_password}@db:5432/app
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
