@@ -23,7 +23,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 target_metadata = Base.metadata
 
-database_url = os.getenv("DATABASE_URL")
+database_url = os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")
 if not database_url:
     raise RuntimeError("DATABASE_URL is not configured")
 

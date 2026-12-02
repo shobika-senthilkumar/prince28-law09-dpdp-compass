@@ -1,8 +1,12 @@
 import os
 
 import pytest
-from sqlalchemy import create_engine
+from alembic.config import Config
+from sqlalchemy import create_engine, delete
 from sqlalchemy.orm import Session, sessionmaker
+
+from alembic import command
+from dpdpcompass.db.models import Document
 
 
 @pytest.fixture(scope="session")
@@ -23,6 +27,9 @@ def engine(database_url):
     except Exception as exc:
         pytest.skip(f"Integration database unavailable: {exc}")
 
+    alembic_cfg = Config("alembic.ini")
+    command.upgrade(alembic_cfg, "head")
+
     yield engine
     engine.dispose()
 
@@ -37,3 +44,6 @@ def db_session(engine):
 
     with session_factory() as session:
         yield session
+
+        session.execute(delete(Document).where(Document.external_id.like("chunk-test-%")))
+        session.commit()

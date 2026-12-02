@@ -586,6 +586,8 @@ Latency: 1063 ms
 
 ## Day 11 - Chunking
 
+<!-- chunks:start -->
+
 ### Chunking strategies
 
 - Implemented two chunking strategies:
@@ -598,26 +600,17 @@ Latency: 1063 ms
 
 ### Strategy comparison
 
-- Structure:
-  - documents: 10
-  - chunks: 39
-  - parents: 13
-  - kinds: text 35, list 4
-  - median tokens: 333
-  - p90 tokens: 394
-  - max tokens: 406
-  - tiny chunks: 0
-  - duplicates: 0
-- Fixed:
-  - documents: 10
-  - chunks: 39
-  - parents: 0
-  - kinds: text 39
-  - median tokens: 398
-  - p90 tokens: 399
-  - max tokens: 399
-  - tiny chunks: 0
-  - duplicates: 0
+| Metric | Structure | Fixed |
+|---|---:|---:|
+| Documents | 10 | 10 |
+| Chunks | 39 | 39 |
+| Parents | 13 | 0 |
+| Kinds | text 35, list 4 | text 39 |
+| Median tokens | 333 | 398 |
+| P90 tokens | 394 | 399 |
+| Max tokens | 406 | 399 |
+| Tiny chunks | 0 | 0 |
+| Duplicates | 0 | 0 |
 
 ### Spot checks
 
@@ -632,6 +625,8 @@ Latency: 1063 ms
 - Selected `structure` as the default chunking strategy.
 - Rationale: structure-based chunking preserves meaningful document sections and heading paths, keeps related content together, and retains list structure. This provides better context for downstream retrieval and citation than fixed-size chunks alone.
 - Fixed chunking remains available for comparison and fallback experiments.
+
+<!-- chunks:end -->
 
 ### Verification
 

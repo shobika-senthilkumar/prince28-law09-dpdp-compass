@@ -9,8 +9,10 @@ from pathlib import Path
 from sqlalchemy import select
 
 from dpdpcompass.config import Settings
+from dpdpcompass.db.chunks import ChunkRepository
 from dpdpcompass.db.models import Document, IngestItem
 from dpdpcompass.db.session import SessionLocal
+from dpdpcompass.ingest.chunk import chunk_pages
 from dpdpcompass.ingest.fetch import (
     HostGate,
     Robots,
@@ -172,6 +174,18 @@ async def process(
         parsed,
         document.id,
     )
+
+    settings = ctx["settings"]
+    chunks = ChunkRepository(session)
+
+    if not chunks.exists(document.id, settings.chunk_strategy):
+        pieces = chunk_pages(
+            chunks.pages(document.id),
+            strategy=settings.chunk_strategy,
+            max_tokens=settings.chunk_tokens,
+            overlap=settings.chunk_overlap,
+        )
+        chunks.replace(document, settings.chunk_strategy, pieces)
 
     return path, file_sha256, document, parsed
 

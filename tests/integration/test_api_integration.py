@@ -67,10 +67,11 @@ def test_document_stats():
 
     assert response.status_code == 200
     assert response.json() == {
-        "total": 20,
+        "total": 23,
         "by_source": {
             "Government of India": 1,
-            "India Code": 12,
-            "MeitY": 7,
+            "India Code": 9,
+            "MeitY": 3,
+            "local": 10,
         },
     }

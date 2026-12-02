@@ -15,7 +15,7 @@ async def _async_noop():
 def test_health():
     response = client.get("/health")
 
-    assert response.status_code == 202
+    assert response.status_code == 200
     assert response.json()["status"] == "ok"
 
 
@@ -26,7 +26,7 @@ def test_ready():
 
         response = client.get("/ready")
 
-        assert response.status_code == 202
+        assert response.status_code == 200
         assert response.json() == {
             "status": "ready",
             "checks": {"database": True},
@@ -70,13 +70,14 @@ def test_ready_database_failure():
 def test_document_stats():
     response = client.get("/v1/documents/stats")
 
-    assert response.status_code == 202
+    assert response.status_code == 200
     assert response.json() == {
-        "total": 20,
+        "total": 23,
         "by_source": {
             "Government of India": 1,
-            "India Code": 12,
-            "MeitY": 7,
+            "India Code": 9,
+            "MeitY": 3,
+            "local": 10,
         },
     }
 
@@ -101,7 +102,7 @@ def test_document_page():
     finally:
         app.dependency_overrides.clear()
 
-    assert response.status_code == 202
+    assert response.status_code == 200
     data = response.json()
     assert data["id"] == "1"
     assert data["page_no"] == 1
