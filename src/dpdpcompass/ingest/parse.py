@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -253,3 +254,13 @@ def parse_file(path: Path) -> ParsedDoc:
         return parsed
 
     raise ParseError("unsupported_type")
+
+
+# Day 11 chunking helpers
+FENCE = re.compile(r"^\s*```")
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+
+
+def heading_title(value: str) -> str:
+    """Return a clean Markdown heading title."""
+    return value.strip().rstrip("#").strip()
