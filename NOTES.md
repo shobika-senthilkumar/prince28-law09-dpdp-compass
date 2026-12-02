@@ -1,4 +1,4 @@
-﻿### D09 · Prompts and structured output
+### D09 · Prompts and structured output
 
 - My best router prompt: classify_v4 with 20 / 20
 - What I changed in v4, and what happened to the score: Added explicit guidance that personal includes advice, recommendations, improvement, choices, planning, and learning goals. Accuracy improved from 19 / 20 (95%) in v3 to 20 / 20 (100%) in v4.
@@ -42,45 +42,52 @@ These five records were manually reviewed after the final Day 9 extraction/schem
 
   <!-- chunks:start -->
 
-  ### Chunking strategies
+### Chunking strategies
 
-  - Implemented two chunking strategies:
-    - `structure`
-    - `fixed`
-  - `chunk_tokens`: 400
-  - `chunk_overlap`: 60 for fixed chunking.
-  - Added the `chunks` database table with document, page, heading-path, metadata, token, hash, and parent/child information.
-  - Added chunking unit tests: 16 passed.
+- Implemented two chunking strategies:
+  - `structure`
+  - `fixed`
+- `chunk_tokens`: 400
+- `chunk_overlap`: 60 for fixed chunking.
+- Added the `chunks` database table with document, page, heading-path, metadata, token, hash, and parent/child information.
+- Added chunking unit tests: 16 passed.
 
-  ### Strategy comparison
+### Strategy comparison
 
-  | Metric | Structure | Fixed |
-  |---|---:|---:|
-  | Documents | 10 | 10 |
-  | Chunks | 39 | 39 |
-  | Parents | 13 | 0 |
-  | Kinds | text 35, list 4 | text 39 |
-  | Median tokens | 333 | 398 |
-  | P90 tokens | 394 | 399 |
-  | Max tokens | 406 | 399 |
-  | Tiny chunks | 0 | 0 |
-  | Duplicates | 0 | 0 |
+| Metric | Structure | Fixed |
+|---|---:|---:|
+| Documents | 10 | 10 |
+| Chunks | 39 | 39 |
+| Parents | 13 | 0 |
+| Kinds | text 35, list 4 | text 39 |
+| Median tokens | 333 | 398 |
+| P90 tokens | 394 | 399 |
+| Max tokens | 406 | 399 |
+| Tiny chunks | 0 | 0 |
+| Duplicates | 0 | 0 |
 
-  ### Spot checks
+### Spot checks
 
-  - Structure chunks preserve document title/theme heading paths.
-  - Structure chunks preserve page numbers.
-  - Structure chunks preserve list content where appropriate.
-  - Fixed chunks do not preserve section heading paths.
-  - Five deterministic samples were checked for each strategy.
+| Strategy | ID | Document | Page | Headings | Kind | Tokens |
+|---|---:|---|---:|---|---|---:|
+| structure | 198 | consent-management-v2-acacbb80 | 2 | FREQUENTLY ASKED QUESTIONS: DIGITAL PERSONAL DATA PROTECTION FRAMEWORK; THEME: CONSENT MANAGEMENT | text | 255 |
+| structure | 206 | cross-border-flow-of-data-2b7ef122 | 6 | FREQUENTLY ASKED QUESTIONS: DIGITAL PERSONAL DATA PROTECTION FRAMEWORK; THEME: CROSS-BORDER FLOW OF DATA | text | 121 |
+| structure | 216 | faq-on-data-protection-board-ff290f9f | 2 | FREQUENTLY ASKED QUESTIONS: DIGITAL PERSONAL DATA PROTECTION FRAMEWORK; THEME: DATA PROTECTION BOARD OF INDIA | text | 397 |
+| structure | 217 | faq-on-data-protection-board-ff290f9f | 3 | FREQUENTLY ASKED QUESTIONS: DIGITAL PERSONAL DATA PROTECTION FRAMEWORK; THEME: DATA PROTECTION BOARD OF INDIA | text | 198 |
+| structure | 219 | faq-on-data-protection-board-ff290f9f | 4 | FREQUENTLY ASKED QUESTIONS: DIGITAL PERSONAL DATA PROTECTION FRAMEWORK; THEME: DATA PROTECTION BOARD OF INDIA | list | 111 |
+| fixed | 54 | consent-management-v2-acacbb80 | 2 | — | text | 399 |
+| fixed | 60 | cross-border-flow-of-data-2b7ef122 | 5 | — | text | 219 |
+| fixed | 67 | faq-on-data-protection-board-ff290f9f | 1 | — | text | 398 |
+| fixed | 68 | faq-on-data-protection-board-ff290f9f | 2 | — | text | 398 |
+| fixed | 70 | faq-on-data-protection-board-ff290f9f | 4 | — | text | 67 |
 
-  ### Decision
+### Decision
 
-  - Selected `structure` as the default chunking strategy.
-  - Rationale: structure-based chunking preserves meaningful document sections and heading paths, keeps related content together, and retains list structure. This provides better context for downstream retrieval and citation than fixed-size chunks alone.
-  - Fixed chunking remains available for comparison and fallback experiments.
+- Selected `structure` as the default chunking strategy.
+- Rationale: structure-based chunking preserves meaningful document sections and heading paths, keeps related content together, and retains list structure. This provides better context for downstream retrieval and citation than fixed-size chunks alone.
+- Fixed chunking remains available for comparison and fallback experiments.
 
-  <!-- chunks:end -->
+<!-- chunks:end -->
 
   ### Verification
 
