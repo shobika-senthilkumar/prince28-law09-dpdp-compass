@@ -1,6 +1,11 @@
+import asyncio
+from pathlib import Path
 from uuid import uuid4
 
-from dpdpcompass.db.models import IngestItem, IngestJob
+import pymupdf
+
+from dpdpcompass.db.models import Chunk, IngestItem, IngestJob
+from dpdpcompass.workers.ingest import process
 
 
 def test_create_ingest_job(db_session):
@@ -112,5 +117,68 @@ def test_ingest_item_unique_source_url_per_job(db_session):
 
     assert duplicate_rejected
 
+    db_session.delete(job)
+    db_session.commit()
+
+
+def test_process_creates_chunks(db_session, tmp_path: Path, monkeypatch) -> None:
+    job = IngestJob(total_items=1)
+    db_session.add(job)
+    db_session.flush()
+
+    item = IngestItem(
+        job_id=job.id,
+        source_url="https://example.com/chunk-test.pdf",
+        source="test",
+        title="Chunk Test Document",
+    )
+    db_session.add(item)
+    db_session.commit()
+    db_session.refresh(item)
+
+    pdf_path = tmp_path / "chunk-test.pdf"
+    pdf = pymupdf.open()
+    page = pdf.new_page()
+    page.insert_text(
+        (72, 72),
+        "This is a chunking integration test for DPDP Compass.",
+    )
+    pdf.save(pdf_path)
+    pdf.close()
+
+    async def fake_get_file(*args, **kwargs):
+        return pdf_path
+
+    monkeypatch.setattr(
+        "dpdpcompass.workers.ingest.get_file",
+        fake_get_file,
+    )
+
+    settings = type(
+        "Settings",
+        (),
+        {
+            "data_dir": tmp_path,
+            "chunk_strategy": "structure",
+            "chunk_tokens": 400,
+            "chunk_overlap": 60,
+        },
+    )()
+
+    ctx = {"settings": settings}
+
+    _, _, document, parsed = asyncio.run(process(ctx, db_session, item))
+
+    assert document is not None
+    assert parsed is not None
+
+    chunks = db_session.query(Chunk).filter(Chunk.document_id == document.id).all()
+
+    assert len(chunks) > 0
+    assert all(chunk.strategy == "structure" for chunk in chunks)
+    assert all(chunk.page_no is not None for chunk in chunks)
+    assert any("chunking integration test" in chunk.text for chunk in chunks)
+
+    db_session.delete(document)
     db_session.delete(job)
     db_session.commit()
