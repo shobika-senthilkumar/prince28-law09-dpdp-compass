@@ -102,6 +102,38 @@ def _ocr_page(page: pymupdf.Page, language: str = "eng") -> str:
     ).strip()
 
 
+def _pdf_heading_path(page: pymupdf.Page, current: list[str]) -> list[str]:
+    """Extract large bold PDF headings and carry the active path forward."""
+    path = list(current)
+    title_lines: list[str] = []
+
+    for block in page.get_text("dict")["blocks"]:
+        if "lines" not in block:
+            continue
+
+        for line in block["lines"]:
+            spans = [span for span in line["spans"] if span["text"].strip()]
+            if not spans:
+                continue
+
+            line_text = " ".join(span["text"].strip() for span in spans)
+            size = max(span["size"] for span in spans)
+            is_bold = all(bool(span["flags"] & 16) for span in spans)
+
+            if is_bold and size >= 16:
+                title_lines.append(line_text)
+            elif is_bold and size >= 14:
+                if title_lines:
+                    path = [" ".join(title_lines)]
+                    title_lines = []
+                path = path[:1] + [line_text]
+
+    if title_lines:
+        path = [" ".join(title_lines)]
+
+    return path
+
+
 def parse_pdf_pymupdf(path: Path) -> ParsedDoc:
     """Parse a PDF using PyMuPDF."""
     try:
@@ -129,7 +161,7 @@ def parse_pdf_pymupdf(path: Path) -> ParsedDoc:
                 ParsedPage(
                     page_no=index + 1,
                     text=text,
-                    headings=[],
+                    headings=_pdf_heading_path(page, pages[-1].headings if pages else []),
                 )
             )
     finally:

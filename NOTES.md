@@ -583,3 +583,60 @@ Latency: 1063 ms
 - Git working tree clean.
 - Day 08 changes merged to main.
 - Live deployment verified successfully.
+
+## Day 11 - Chunking
+
+### Chunking strategies
+
+- Implemented two chunking strategies:
+  - `structure`
+  - `fixed`
+- `chunk_tokens`: 400
+- `chunk_overlap`: 60 for fixed chunking.
+- Added the `chunks` database table with document, page, heading-path, metadata, token, hash, and parent/child information.
+- Added chunking unit tests: 16 passed.
+
+### Strategy comparison
+
+- Structure:
+  - documents: 10
+  - chunks: 39
+  - parents: 13
+  - kinds: text 35, list 4
+  - median tokens: 333
+  - p90 tokens: 394
+  - max tokens: 406
+  - tiny chunks: 0
+  - duplicates: 0
+- Fixed:
+  - documents: 10
+  - chunks: 39
+  - parents: 0
+  - kinds: text 39
+  - median tokens: 398
+  - p90 tokens: 399
+  - max tokens: 399
+  - tiny chunks: 0
+  - duplicates: 0
+
+### Spot checks
+
+- Structure chunks preserve document title/theme heading paths.
+- Structure chunks preserve page numbers.
+- Structure chunks preserve list content where appropriate.
+- Fixed chunks do not preserve section heading paths.
+- Five deterministic samples were checked for each strategy.
+
+### Decision
+
+- Selected `structure` as the default chunking strategy.
+- Rationale: structure-based chunking preserves meaningful document sections and heading paths, keeps related content together, and retains list structure. This provides better context for downstream retrieval and citation than fixed-size chunks alone.
+- Fixed chunking remains available for comparison and fallback experiments.
+
+### Verification
+
+- Page heading refresh updated 36 stored pages.
+- 26 of 36 pages contain detected heading paths.
+- Structure corpus rebuild completed successfully.
+- Stored structure chunks were verified to contain non-empty heading paths.
+- Chunk statistics and five spot checks were completed for both strategies.

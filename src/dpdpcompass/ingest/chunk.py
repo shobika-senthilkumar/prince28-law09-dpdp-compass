@@ -434,7 +434,7 @@ def chunk_structure(
 
     blocks = to_blocks(pages)
 
-    for _, group in groupby(
+    for headings, group in groupby(
         blocks,
         key=lambda block: tuple(block.headings),
     ):
@@ -486,7 +486,7 @@ def chunk_structure(
                         text,
                         first,
                         last,
-                        list(blocks[0].headings if blocks else []),
+                        list(headings),
                         parent=parent,
                     )
                 )
