@@ -22,8 +22,23 @@ class OllamaProvider:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
-    async def generate(self, prompt: str) -> Reply:
+    async def generate(
+        self,
+        prompt: str,
+        *,
+        response_format: dict | None = None,
+    ) -> Reply:
         started = time.perf_counter()
+
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "user", "content": prompt},
+            ],
+        }
+
+        if response_format is not None:
+            payload["response_format"] = response_format
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
@@ -32,12 +47,7 @@ class OllamaProvider:
                     headers={
                         "Content-Type": "application/json",
                     },
-                    json={
-                        "model": self.model,
-                        "messages": [
-                            {"role": "user", "content": prompt},
-                        ],
-                    },
+                    json=payload,
                 )
                 response.raise_for_status()
 

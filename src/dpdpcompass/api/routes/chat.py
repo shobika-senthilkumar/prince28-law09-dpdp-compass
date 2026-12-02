@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from dpdpcompass.api.deps import get_llm_gateway
+from dpdpcompass.llm.classify import classify
 from dpdpcompass.llm.db.llm_calls import daily_usage
 from dpdpcompass.llm.gateway import LLMGateway
 
@@ -16,6 +17,9 @@ router = APIRouter(prefix="/v1", tags=["chat"])
 
 PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "chat_system_v1.md"
 MAX_MEMORY_MESSAGES = 6
+
+PERSONAL_RESPONSE = "I can't know that."
+OFF_TOPIC_RESPONSE = "I can only help with DPDP-related questions."
 
 conversation_memory: dict[str, deque[dict[str, str]]] = defaultdict(
     lambda: deque(maxlen=MAX_MEMORY_MESSAGES)
@@ -79,8 +83,30 @@ async def chat(
     request: ChatRequest,
     gateway: LLMGateway = GATEWAY_DEP,
 ) -> StreamingResponse:
-    """Stream an answer from the LLM gateway."""
+    """Classify the question before deciding whether to call the LLM."""
+
     conversation_id = request.conversation_id or uuid4().hex
+
+    label = await classify(
+        request.message,
+        gateway,
+        version="v4",
+    )
+
+    if label == "personal":
+        return StreamingResponse(
+            iter([PERSONAL_RESPONSE]),
+            media_type="text/plain",
+            headers={"X-Conversation-ID": conversation_id},
+        )
+
+    if label == "off_topic":
+        return StreamingResponse(
+            iter([OFF_TOPIC_RESPONSE]),
+            media_type="text/plain",
+            headers={"X-Conversation-ID": conversation_id},
+        )
+
     prompt = build_prompt(conversation_id, request.message)
 
     return StreamingResponse(
