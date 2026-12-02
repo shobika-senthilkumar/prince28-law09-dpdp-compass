@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     data_dir: Path = Path("data/raw")
-    data_file: Path = Path("data/sources.csv")
+    data_file: Path = Path("data/sample_records.json")
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
