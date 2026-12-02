@@ -1,7 +1,10 @@
 from collections.abc import Generator
 from functools import lru_cache
 
+from fastapi import Header, HTTPException, status
+
 from dpdpcompass.config import get_settings
+from dpdpcompass.db.ingest_repository import IngestRepository
 from dpdpcompass.db.repository import DocumentRepository
 from dpdpcompass.db.session import SessionLocal
 from dpdpcompass.llm.gateway import LLMGateway
@@ -40,3 +43,20 @@ def get_llm_gateway() -> LLMGateway:
     )
 
     return LLMGateway([gemini, groq, ollama])
+
+
+def get_ingest_repository() -> Generator[IngestRepository, None, None]:
+    """Provide an ingestion repository for a request."""
+    with SessionLocal() as session:
+        yield IngestRepository(session)
+
+
+def require_admin(authorization: str | None = Header(default=None)) -> None:
+    """Require the configured admin bearer token."""
+    token = get_settings().admin_token
+
+    if not token or authorization != f"Bearer {token}":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid admin credentials",
+        )

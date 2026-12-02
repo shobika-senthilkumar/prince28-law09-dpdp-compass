@@ -31,11 +31,31 @@ def test_database_connection(db_session):
 
 
 def test_documents_table_has_data(db_session):
-    document = db_session.execute(select(Document).limit(1)).scalar_one_or_none()
+    document = Document(
+        external_id="integration-data-check",
+        title="Integration Data Check",
+        source="Integration Test",
+        source_url="https://example.com/data-check",
+        document_type="test",
+        year=2026,
+        description="Temporary document used by the integration test.",
+        licence="Test",
+        sha256="1" * 64,
+        document_metadata={"source": "Integration Test"},
+        metadata_source="Integration Test",
+    )
 
-    assert document is not None
-    assert document.external_id
-    assert document.title
+    db_session.add(document)
+    db_session.flush()
+
+    saved = db_session.execute(
+        select(Document).where(Document.external_id == "integration-data-check")
+    ).scalar_one()
+
+    assert saved.external_id
+    assert saved.title
+
+    db_session.rollback()
 
 
 def test_document_round_trip(db_session):

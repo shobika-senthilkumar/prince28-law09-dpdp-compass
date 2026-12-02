@@ -37,3 +37,55 @@ I manually checked the final stored metadata for 5 records against their source 
 | 28 | FAQs on Data Protection Board | Verified as an FAQ document covering the Data Protection Board and relevant DPDP Rules provisions. |
 
 These five records were manually reviewed after the final Day 9 extraction/schema run. Metadata fields that were clearly noisy or semantically misplaced were corrected manually before this verification was recorded.
+
+> ## Day 11 - Chunking
+
+  <!-- chunks:start -->
+
+  ### Chunking strategies
+
+  - Implemented two chunking strategies:
+    - `structure`
+    - `fixed`
+  - `chunk_tokens`: 400
+  - `chunk_overlap`: 60 for fixed chunking.
+  - Added the `chunks` database table with document, page, heading-path, metadata, token, hash, and parent/child information.
+  - Added chunking unit tests: 16 passed.
+
+  ### Strategy comparison
+
+  | Metric | Structure | Fixed |
+  |---|---:|---:|
+  | Documents | 10 | 10 |
+  | Chunks | 39 | 39 |
+  | Parents | 13 | 0 |
+  | Kinds | text 35, list 4 | text 39 |
+  | Median tokens | 333 | 398 |
+  | P90 tokens | 394 | 399 |
+  | Max tokens | 406 | 399 |
+  | Tiny chunks | 0 | 0 |
+  | Duplicates | 0 | 0 |
+
+  ### Spot checks
+
+  - Structure chunks preserve document title/theme heading paths.
+  - Structure chunks preserve page numbers.
+  - Structure chunks preserve list content where appropriate.
+  - Fixed chunks do not preserve section heading paths.
+  - Five deterministic samples were checked for each strategy.
+
+  ### Decision
+
+  - Selected `structure` as the default chunking strategy.
+  - Rationale: structure-based chunking preserves meaningful document sections and heading paths, keeps related content together, and retains list structure. This provides better context for downstream retrieval and citation than fixed-size chunks alone.
+  - Fixed chunking remains available for comparison and fallback experiments.
+
+  <!-- chunks:end -->
+
+  ### Verification
+
+  - Page heading refresh updated 36 stored pages.
+  - 26 of 36 pages contain detected heading paths.
+  - Structure corpus rebuild completed successfully.
+  - Stored structure chunks were verified to contain non-empty heading paths.
+  - Chunk statistics and five spot checks were completed for both strategies.

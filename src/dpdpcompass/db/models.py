@@ -26,7 +26,7 @@ class Document(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     external_id: Mapped[str] = mapped_column(
-        String(50),
+        String(255),
         unique=True,
         nullable=False,
     )
@@ -172,4 +172,120 @@ class LlmCall(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         index=True,
+    )
+
+
+class IngestJob(Base):
+    """One ingestion run created from the manifest."""
+
+    __tablename__ = "ingest_jobs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(String(20), server_default="queued", index=True)
+    total_items: Mapped[int] = mapped_column(Integer, server_default="0")
+    done_items: Mapped[int] = mapped_column(Integer, server_default="0")
+    skipped_items: Mapped[int] = mapped_column(Integer, server_default="0")
+    failed_items: Mapped[int] = mapped_column(Integer, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+    )
+    started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    items: Mapped[list["IngestItem"]] = relationship(
+        back_populates="job",
+        cascade="all, delete-orphan",
+    )
+
+
+class IngestItem(Base):
+    """One manifest item within an ingestion run."""
+
+    __tablename__ = "ingest_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("ingest_jobs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    source_url: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(20),
+        server_default="queued",
+        index=True,
+    )
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    job: Mapped[IngestJob] = relationship(
+        back_populates="items",
+    )
+
+    __table_args__ = (UniqueConstraint("job_id", "source_url"),)
+
+
+class Chunk(Base):
+    """A piece of a document: the unit that is embedded, searched and cited."""
+
+    __tablename__ = "chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    # small-to-big: a chunk may point at a bigger chunk of the same section
+    parent_id: Mapped[int | None] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+    strategy: Mapped[str] = mapped_column(String(20))  # fixed or structure
+    ordinal: Mapped[int]  # position inside the document, in reading order
+    kind: Mapped[str] = mapped_column(String(10), server_default="text")
+    page_no: Mapped[int]  # the page a citation points to
+    page_end: Mapped[int]
+    headings: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
+    # Copied from the document, so that a filtered search never needs a join
+    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, server_default="{}")
+    tokens: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64), index=True)  # of the text
+    text: Mapped[str] = mapped_column(Text)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "document_id",
+            "strategy",
+            "ordinal",
+            name="uq_chunks_document_strategy_ordinal",
+        ),
+        Index(
+            "ix_chunks_metadata_gin",
+            "metadata",
+            postgresql_using="gin",
+            postgresql_ops={"metadata": "jsonb_path_ops"},
+        ),
     )
